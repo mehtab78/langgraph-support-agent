@@ -10,7 +10,7 @@ export function getChatModel() {
 
 export function getEmbeddings() {
   return new GoogleGenerativeAIEmbeddings({
-    model: "text-embedding-004",
+    model: "gemini-embedding-001",
     apiKey: process.env.GOOGLE_API_KEY,
   });
 }
