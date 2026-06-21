@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { TriageStateType } from "@/agent/state";
+import { searchKnowledgeBase, type KbEntry } from "@/lib/retrieval";
 
 const ClassifySchema = z.object({
   category: z.enum(["billing", "account", "technical", "feature_request", "other"]),
@@ -32,5 +33,29 @@ export function makeDraftNode(model: StructModel) {
       `Passages:\n${context}\n\nTicket: ${state.ticketText}`,
     );
     return { draftReply: res.draftReply, grounded: res.grounded };
+  };
+}
+
+export function makeRetrieveNode(embeddings: { embedQuery: (t: string) => Promise<number[]> }, kb: KbEntry[]) {
+  return async (state: TriageStateType) => {
+    const q = await embeddings.embedQuery(state.ticketText);
+    const passages = searchKnowledgeBase(q, kb, 3);
+    return { passages, topScore: passages[0]?.score ?? 0 };
+  };
+}
+
+type Notify = (payload: { text: string }) => Promise<void>;
+
+export function makeAssignNode(notify: Notify) {
+  return async (state: TriageStateType) => {
+    await notify({ text: `Draft ready · ${state.category}/${state.priority}\n${state.draftReply}` });
+    return { route: "assigned" };
+  };
+}
+
+export function makeEscalateNode(notify: Notify) {
+  return async (state: TriageStateType) => {
+    await notify({ text: `Needs human · ${state.category}/${state.priority} · ticket: ${state.ticketText}` });
+    return { route: "escalated" };
   };
 }
