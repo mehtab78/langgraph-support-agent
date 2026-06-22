@@ -8,7 +8,7 @@ An **AI agent that triages customer support tickets**: it classifies intent and 
 
 **[your-vercel-url]** — pick a sample ticket and watch each node of the agent fire in real time.
 
-![screenshot or GIF of the live agent trace](docs/demo.png)
+![Triage live agent trace — classify, retrieve with RAG, cited draft, route](docs/triage-demo.gif)
 
 ## How it works
 
