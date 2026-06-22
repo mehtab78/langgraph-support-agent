@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LangGraph Support Agent — RAG-grounded AI ticket triage
 
-## Getting Started
+An **AI agent that triages customer support tickets**: it classifies intent and priority, retrieves answers from a knowledge base using **RAG** (every claim cited, nothing invented), drafts a reply, and routes high-confidence tickets to a human for approval — escalating the rest. Built with **LangGraph.js**, **Google Gemini**, and **Next.js**. It never auto-replies: a person always sends.
 
-First, run the development server:
+> Demo project for RAG chatbots & AI agents built for SaaS and SMB support teams.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Live demo
+
+**[your-vercel-url]** — pick a sample ticket and watch each node of the agent fire in real time.
+
+![screenshot or GIF of the live agent trace](docs/demo.png)
+
+## How it works
+
+The agent is a [LangGraph](https://langchain-ai.github.io/langgraphjs/) state machine with two real decision points:
+
+```
+            ┌─ in-scope ─→ retrieve (RAG) ─→ draft (cited) ─┬─ grounded & score≥0.65 ─→ assign  → human queue
+classify ──┤                                                └─ otherwise ─────────────→ escalate → human
+            └─ spam / out-of-scope ─────────────────────────────────────────────────→ escalate → human
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **classify** — Gemini labels category + priority and decides if the ticket is in scope (structured output, validated with Zod).
+- **retrieve** — embeds the ticket and runs cosine similarity over the knowledge base (RAG).
+- **draft** — answers **using only the retrieved passages**, citing each like `[billing-2]`; if the passages don't cover it, it reports `grounded: false` instead of hallucinating.
+- **confidence gate** — assigns only when the answer is grounded *and* retrieval is confident; otherwise escalates to a human.
+- **assign / escalate** — notifies Slack and routes the ticket. Human-in-the-loop throughout.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+LangGraph.js · LangChain · Google Gemini 2.5 Flash · `gemini-embedding-001` · Next.js (App Router) · TypeScript · Vitest · Vercel
 
-## Learn More
+## Run locally
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+cp .env.local.example .env.local   # add GOOGLE_API_KEY (SLACK_WEBHOOK_URL optional)
+npm install
+npm run embed                      # build the knowledge-base embeddings
+npm run dev                        # http://localhost:3000
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tests
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run test
+```
 
-## Deploy on Vercel
+Nodes are dependency-injected, so the full suite runs offline with fake models — no API key needed to test.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Hire me
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+I build RAG chatbots and AI agents for SaaS & SMB teams.
+**[Portfolio]** · **[Upwork]**
