@@ -1,49 +1,60 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #0b0c0e;
+  --ink-2: #121419;
+  --panel: #15181e;
+  --panel-2: #1b1f27;
+  --line: #2a2f3a;
+  --line-soft: #21262f;
+  --paper: #ece6da;
+  --paper-dim: #a7a193;
+  --muted: #6f6c66;
+  --signal: #f0a92b;       /* amber — live / assigned */
+  --signal-soft: #f0a92b22;
+  --ember: #d9533b;        /* escalation */
+  --ember-soft: #d9533b22;
+  --mint: #7fb88a;         /* grounded / ok */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; padding: 0; margin: 0; }
 
-html {
-  height: 100%;
-}
+html, body { max-width: 100vw; }
 
-html,
 body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(900px 500px at 78% -8%, #1a1d24 0%, transparent 60%),
+    radial-gradient(700px 500px at 0% 110%, #16181d 0%, transparent 55%);
+  color: var(--paper);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+/* Fine film grain over everything for atmosphere */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+a { color: inherit; text-decoration: none; }
+.mono { font-family: var(--font-mono), ui-monospace, monospace; }
+.display { font-family: var(--font-display), Georgia, serif; }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+button { font-family: inherit; cursor: pointer; }
+::selection { background: var(--signal); color: var(--ink); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
