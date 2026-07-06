@@ -129,7 +129,7 @@ export default function Home() {
         <div>
           <div className={s.kicker}>LangGraph · RAG · Gemini</div>
           <h1 className={s.wordmark}>
-            Triage<em>.</em>
+            Quire<em>.</em>
           </h1>
         </div>
         <p className={s.tagline}>

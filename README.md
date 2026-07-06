@@ -1,4 +1,4 @@
-# LangGraph Support Agent — RAG-grounded AI ticket triage
+# Quire — RAG-grounded AI ticket triage
 
 An **AI agent that triages customer support tickets**: it classifies intent and priority, retrieves answers from a knowledge base using **RAG** (every claim cited, nothing invented), drafts a reply, and routes high-confidence tickets to a human for approval — escalating the rest. Built with **LangGraph.js**, **Google Gemini**, and **Next.js**. It never auto-replies: a person always sends.
 
@@ -8,7 +8,7 @@ An **AI agent that triages customer support tickets**: it classifies intent and 
 
 **[your-vercel-url]** — pick a sample ticket and watch each node of the agent fire in real time.
 
-![Triage live agent trace — classify, retrieve with RAG, cited draft, route](docs/triage-demo.gif)
+![Quire live agent trace — classify, retrieve with RAG, cited draft, route](docs/triage-demo.gif)
 
 ## How it works
 
