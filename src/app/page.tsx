@@ -74,15 +74,32 @@ export default function Home() {
   const [steps, setSteps] = useState<StepEvent[]>([]);
   const [final, setFinal] = useState<Delta | null>(null);
   const [running, setRunning] = useState(false);
+  const [actionState, setActionState] = useState<"idle" | "sending" | "sent">("idle");
 
   function pick(t: { id: string; text: string }) {
     setActiveId(t.id);
     setText(t.text);
   }
 
+  async function sendAction(action: "approve" | "escalate") {
+    if (!final) return;
+    setActionState("sending");
+    await fetch("/api/action", {
+      method: "POST",
+      body: JSON.stringify({
+        action,
+        category: final.category,
+        priority: final.priority,
+        draftReply: final.draftReply,
+      }),
+    });
+    setActionState("sent");
+  }
+
   async function run() {
     setSteps([]);
     setFinal(null);
+    setActionState("idle");
     setRunning(true);
     try {
       const res = await fetch("/api/triage", { method: "POST", body: JSON.stringify({ ticketText: text }) });
@@ -190,13 +207,21 @@ export default function Home() {
               </div>
               {final.draftReply && <div className={s.draft}>{renderDraft(final.draftReply)}</div>}
               <div className={s.actions}>
-                {final.route === "assigned" ? (
+                {actionState === "sent" ? (
+                  <span className={s.note}>Sent to Slack.</span>
+                ) : final.route === "assigned" ? (
                   <>
-                    <button className={s.approve}>Approve &amp; send</button>
-                    <button className={s.escalateBtn}>Escalate instead</button>
+                    <button className={s.approve} disabled={actionState === "sending"} onClick={() => sendAction("approve")}>
+                      {actionState === "sending" ? "Sending…" : "Approve & send"}
+                    </button>
+                    <button className={s.escalateBtn} disabled={actionState === "sending"} onClick={() => sendAction("escalate")}>
+                      Escalate instead
+                    </button>
                   </>
                 ) : (
-                  <button className={s.escalateBtn}>Open in human queue</button>
+                  <button className={s.escalateBtn} disabled={actionState === "sending"} onClick={() => sendAction("escalate")}>
+                    {actionState === "sending" ? "Sending…" : "Open in human queue"}
+                  </button>
                 )}
               </div>
               <p className={s.note}>Human-in-the-loop: the agent drafts and routes — a person always sends.</p>
