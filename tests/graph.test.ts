@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { buildTriageGraph } from "@/agent/graph";
+import { buildQuireGraph } from "@/agent/graph";
 
 const kb = [{ id: "billing-0", text: "billing", embedding: [1, 0] }];
 const embeddings = { embedQuery: async () => [1, 0] };
@@ -11,7 +11,7 @@ function model(classOut: any, draftOut: any) {
 describe("triage graph", () => {
   it("assigns an in-scope, grounded, high-score ticket", async () => {
     const notify = vi.fn().mockResolvedValue(undefined);
-    const g = buildTriageGraph({
+    const g = buildQuireGraph({
       model: model({ category: "billing", priority: "high", inScope: true }, { draftReply: "see [billing-0]", grounded: true }) as any,
       embeddings: embeddings as any, kb, notify,
     });
@@ -22,7 +22,7 @@ describe("triage graph", () => {
 
   it("escalates an out-of-scope ticket without drafting", async () => {
     const notify = vi.fn().mockResolvedValue(undefined);
-    const g = buildTriageGraph({
+    const g = buildQuireGraph({
       model: model({ category: "other", priority: "low", inScope: false }, { draftReply: "x", grounded: true }) as any,
       embeddings: embeddings as any, kb, notify,
     });
@@ -32,7 +32,7 @@ describe("triage graph", () => {
 
   it("escalates when the draft is not grounded", async () => {
     const notify = vi.fn().mockResolvedValue(undefined);
-    const g = buildTriageGraph({
+    const g = buildQuireGraph({
       model: model({ category: "technical", priority: "normal", inScope: true }, { draftReply: "not covered", grounded: false }) as any,
       embeddings: embeddings as any, kb, notify,
     });

@@ -1,5 +1,5 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
-import { TriageState } from "@/agent/state";
+import { QuireState } from "@/agent/state";
 import { routeAfterClassify, confidenceGate } from "@/agent/routing";
 import {
   makeClassifyNode, makeRetrieveNode, makeDraftNode, makeAssignNode, makeEscalateNode,
@@ -13,8 +13,8 @@ type Deps = {
   notify: (p: { text: string }) => Promise<void>;
 };
 
-export function buildTriageGraph(deps: Deps) {
-  return new StateGraph(TriageState)
+export function buildQuireGraph(deps: Deps) {
+  return new StateGraph(QuireState)
     .addNode("classify", makeClassifyNode(deps.model))
     .addNode("retrieve", makeRetrieveNode(deps.embeddings, deps.kb))
     .addNode("draft", makeDraftNode(deps.model))

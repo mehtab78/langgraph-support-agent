@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { TriageStateType } from "@/agent/state";
+import type { QuireStateType } from "@/agent/state";
 import { searchKnowledgeBase, type KbEntry } from "@/lib/retrieval";
 
 const ClassifySchema = z.object({
@@ -16,7 +16,7 @@ const DraftSchema = z.object({
 type StructModel = { withStructuredOutput: (s: unknown) => { invoke: (input: unknown) => Promise<any> } };
 
 export function makeClassifyNode(model: StructModel) {
-  return async (state: TriageStateType) => {
+  return async (state: QuireStateType) => {
     const res = await model.withStructuredOutput(ClassifySchema).invoke(
       `Classify this customer support ticket. Set inScope=false only if it is spam or unrelated to a software product (billing, account, technical, feature requests are in scope).\n\nTicket: ${state.ticketText}`,
     );
@@ -25,7 +25,7 @@ export function makeClassifyNode(model: StructModel) {
 }
 
 export function makeDraftNode(model: StructModel) {
-  return async (state: TriageStateType) => {
+  return async (state: QuireStateType) => {
     const context = state.passages.map((p) => `[${p.id}] ${p.text}`).join("\n\n");
     const res = await model.withStructuredOutput(DraftSchema).invoke(
       `You are a support agent. Answer the ticket USING ONLY the knowledge-base passages below. ` +
@@ -37,7 +37,7 @@ export function makeDraftNode(model: StructModel) {
 }
 
 export function makeRetrieveNode(embeddings: { embedQuery: (t: string) => Promise<number[]> }, kb: KbEntry[]) {
-  return async (state: TriageStateType) => {
+  return async (state: QuireStateType) => {
     const q = await embeddings.embedQuery(state.ticketText);
     const passages = searchKnowledgeBase(q, kb, 3);
     return { passages, topScore: passages[0]?.score ?? 0 };
@@ -47,14 +47,14 @@ export function makeRetrieveNode(embeddings: { embedQuery: (t: string) => Promis
 type Notify = (payload: { text: string }) => Promise<void>;
 
 export function makeAssignNode(notify: Notify) {
-  return async (state: TriageStateType) => {
+  return async (state: QuireStateType) => {
     await notify({ text: `Draft ready · ${state.category}/${state.priority}\n${state.draftReply}` });
     return { route: "assigned" };
   };
 }
 
 export function makeEscalateNode(notify: Notify) {
-  return async (state: TriageStateType) => {
+  return async (state: QuireStateType) => {
     await notify({ text: `Needs human · ${state.category}/${state.priority} · ticket: ${state.ticketText}` });
     return { route: "escalated" };
   };

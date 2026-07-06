@@ -7,11 +7,11 @@ vi.mock("@/lib/gemini", () => ({
 }));
 vi.mock("@/lib/slack", () => ({ notifySlack: async () => {} }));
 
-import { POST } from "@/app/api/triage/route";
+import { POST } from "@/app/api/quire/route";
 
-describe("POST /api/triage", () => {
+describe("POST /api/quire", () => {
   it("streams step events ending in a final assigned state", async () => {
-    const req = new Request("http://localhost/api/triage", {
+    const req = new Request("http://localhost/api/quire", {
       method: "POST", body: JSON.stringify({ ticketText: "billing question" }),
     });
     const res = await POST(req);

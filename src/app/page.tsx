@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import tickets from "../../data/sample-tickets.json";
-import s from "./triage.module.css";
+import s from "./quire.module.css";
 
 type Delta = Record<string, any>;
 type StepEvent = { node: string; state: Delta };
@@ -102,7 +102,7 @@ export default function Home() {
     setActionState("idle");
     setRunning(true);
     try {
-      const res = await fetch("/api/triage", { method: "POST", body: JSON.stringify({ ticketText: text }) });
+      const res = await fetch("/api/quire", { method: "POST", body: JSON.stringify({ ticketText: text }) });
       const reader = res.body!.getReader();
       const decoder = new TextDecoder();
       let buf = "";

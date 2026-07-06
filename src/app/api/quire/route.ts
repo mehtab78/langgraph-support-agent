@@ -1,4 +1,4 @@
-import { buildTriageGraph } from "@/agent/graph";
+import { buildQuireGraph } from "@/agent/graph";
 import { getChatModel, getEmbeddings } from "@/lib/gemini";
 import { notifySlack } from "@/lib/slack";
 import { loadKb } from "@/lib/kb";
@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   const { ticketText } = await req.json();
-  const graph = buildTriageGraph({
+  const graph = buildQuireGraph({
     model: getChatModel(),
     embeddings: getEmbeddings(),
     kb: loadKb(),

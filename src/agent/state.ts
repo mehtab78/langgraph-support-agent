@@ -1,7 +1,7 @@
 import { Annotation } from "@langchain/langgraph";
 import type { ScoredPassage } from "@/lib/retrieval";
 
-export const TriageState = Annotation.Root({
+export const QuireState = Annotation.Root({
   ticketText: Annotation<string>,
   category: Annotation<string>,
   priority: Annotation<string>,
@@ -13,4 +13,4 @@ export const TriageState = Annotation.Root({
   route: Annotation<string>,
 });
 
-export type TriageStateType = typeof TriageState.State;
+export type QuireStateType = typeof QuireState.State;
